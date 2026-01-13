@@ -1,0 +1,21 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="header-content">
+      <h1>{{ title }}</h1>
+      <span class="version">v{{ version }}</span>
+    </div>
+    <p class="subtitle">Un chat simple y moderno con Angular</p>
+  </header>
+
+  <main class="app-main">
+    <app-chat></app-chat>
+  </main>
+
+  <footer class="app-footer">
+    <p>Desarrollado con Angular 18 • 
+      <a href="https://angular.io" target="_blank" class="link">Documentación</a>
+    </p>
+  </footer>
+</div>
+
+<router-outlet />

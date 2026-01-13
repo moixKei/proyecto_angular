@@ -1,0 +1,148 @@
+<div class="chat-wrapper">
+  <!-- Header del chat -->
+  <div class="chat-header">
+    <div class="chat-info">
+      <h2>💬 Sala de Chat</h2>
+      <div class="chat-stats">
+        <span class="online-indicator">
+          <span class="dot"></span>
+          {{ onlineUsers() }} {{ onlineUsers() === 1 ? 'usuario' : 'usuarios' }} en línea
+        </span>
+        <span class="message-count">
+          {{ messages().length }} mensajes
+        </span>
+      </div>
+    </div>
+    
+    <button 
+      class="btn-clear" 
+      (click)="clearChat()" 
+      [disabled]="messages().length === 0"
+      title="Borrar historial de chat"
+    >
+      🗑️ Limpiar
+    </button>
+  </div>
+  
+  <!-- Contenedor de mensajes -->
+  <div class="messages-container" #messagesContainer>
+    <!-- Mensaje de bienvenida -->
+    @if (messages().length === 0) {
+      <div class="welcome-message">
+        <div class="welcome-icon">👋</div>
+        <h3>¡Bienvenido al chat!</h3>
+        <p>Este es el comienzo de tu conversación. Envía un mensaje para empezar.</p>
+        <div class="welcome-tips">
+          <span>💡 <strong>Consejos:</strong></span>
+          <ul>
+            <li>Presiona <kbd>Enter</kbd> para enviar rápidamente</li>
+            <li>Usa <kbd>Shift</kbd> + <kbd>Enter</kbd> para nueva línea</li>
+            <li>Tu historial se guarda automáticamente</li>
+          </ul>
+        </div>
+      </div>
+    }
+    
+    <!-- Mensajes -->
+    @for (message of messages(); track message.id) {
+      <div 
+        class="message" 
+        [class.message-user]="message.sender === 'user'"
+        [class.message-bot]="message.sender === 'bot'"
+      >
+        <div class="message-avatar">
+          @if (message.sender === 'user') {
+            <div class="avatar user">👤</div>
+          } @else {
+            <div class="avatar bot">🤖</div>
+          }
+        </div>
+        
+        <div class="message-content">
+          <div class="message-header">
+            <span class="sender-name">
+              {{ message.sender === 'user' ? 'Tú' : 'Asistente AI' }}
+            </span>
+            <span class="message-time">{{ formatTime(message.timestamp) }}</span>
+          </div>
+          
+          <div class="message-text">
+            {{ message.content }}
+          </div>
+          
+          <div class="message-footer">
+            <span class="message-date">{{ formatDate(message.timestamp) }}</span>
+            @if (message.sender === 'user') {
+              <span class="message-status" [class]="message.status">
+                {{ message.status === 'sent' ? '✓' : 
+                   message.status === 'delivered' ? '✓✓' : 
+                   '✓✓✓' }}
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+    
+    <!-- Indicador de escritura -->
+    @if (isTyping()) {
+      <div class="typing-indicator">
+        <div class="avatar bot">🤖</div>
+        <div class="typing-content">
+          <div class="typing-text">Asistente AI está escribiendo...</div>
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  
+  <!-- Área de entrada -->
+  <div class="input-area">
+    <form (ngSubmit)="sendMessage()" class="message-form">
+      <div class="input-wrapper">
+        <textarea
+          [(ngModel)]="newMessage"
+          name="newMessage"
+          placeholder="Escribe tu mensaje aquí..."
+          (keydown)="handleKeyPress($event)"
+          (input)="autoResize($event)"
+          rows="1"
+          [disabled]="isTyping()"
+          autocomplete="off"
+          autocorrect="on"
+          spellcheck="true"
+        ></textarea>
+        
+        <div class="input-actions">
+          <button 
+            type="submit" 
+            class="btn-send" 
+            [disabled]="!newMessage.trim() || isTyping()"
+            [title]="!newMessage.trim() ? 'Escribe un mensaje primero' : 'Enviar mensaje'"
+          >
+            @if (isTyping()) {
+              <span class="sending">Enviando...</span>
+            } @else {
+              <span>Enviar</span>
+              <span class="send-icon">✈️</span>
+            }
+          </button>
+          
+          <div class="char-count" [class.warning]="newMessage.length > 200">
+            {{ newMessage.length }}/500
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-footer">
+        <span class="hint">Presiona <kbd>Enter</kbd> para enviar</span>
+        <span class="hint">•</span>
+        <span class="hint">Máximo 500 caracteres</span>
+      </div>
+    </form>
+  </div>
+</div>
